@@ -106,7 +106,9 @@ export const CloudShellToolbar = ({
               <div
                 role="menu"
                 aria-label="ウェブでプレビューメニュー"
-                className="absolute right-0 bottom-full z-40 mb-1 w-64 rounded-lg border border-line bg-surface p-2 shadow-lg"
+                className={`absolute right-0 z-40 w-64 rounded-lg border border-line bg-surface p-2 shadow-lg ${
+                  isMaximized || editorOpen ? "top-full mt-1" : "bottom-full mb-1"
+                }`}
               >
                 <button
                   type="button"

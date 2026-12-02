@@ -288,7 +288,7 @@ export const Simulator = ({ start, io }: SimulatorProps): ReactElement => {
           <div
             className={
               isConsole
-                ? `${state.consoleTerminalOpen ? "flex" : "hidden"} absolute right-0 bottom-0 left-0 z-20 h-[var(--console-terminal-height)] flex-col border-line border-t bg-surface shadow-[0_-4px_16px_rgba(60,64,67,0.12)] md:left-[var(--console-nav-width)]`
+                ? `${state.consoleTerminalOpen ? "flex" : "hidden"} absolute right-0 bottom-0 left-0 z-30 h-[var(--console-terminal-height)] max-h-full flex-col border-line border-t bg-surface shadow-[0_-4px_16px_rgba(60,64,67,0.12)] md:left-[var(--console-nav-width)] md:z-20`
                 : "contents"
             }
           >
@@ -316,11 +316,15 @@ export const Simulator = ({ start, io }: SimulatorProps): ReactElement => {
                 }
               />
             )}
-            <div className={isConsole ? "flex min-h-0 flex-1 overflow-hidden" : "contents"}>
+            <div
+              className={
+                isConsole ? "flex min-h-0 flex-1 flex-col overflow-hidden sm:flex-row" : "contents"
+              }
+            >
               {isConsole && cloudShellEditorOpen && (
                 <aside
                   aria-label="Cloud Shell エディタ"
-                  className="w-1/2 min-w-0 overflow-y-auto border-line border-r bg-surface"
+                  className="h-1/2 min-h-0 w-full min-w-0 overflow-y-auto border-line border-b bg-surface sm:h-auto sm:w-1/2 sm:border-r sm:border-b-0"
                 >
                   <FileWorkspace world={world} onEdit={editFiles} />
                 </aside>

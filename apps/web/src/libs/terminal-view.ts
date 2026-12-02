@@ -94,7 +94,14 @@ export const createXtermView: TerminalViewFactory = async (container) => {
       const subscription = terminal.onData(handler);
       return () => subscription.dispose();
     },
-    fit: () => fit.fit(),
+    fit: () => {
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
+      const wasAtBottom = terminal.buffer.active.viewportY >= terminal.buffer.active.baseY;
+      fit.fit();
+      if (wasAtBottom) {
+        terminal.scrollToBottom();
+      }
+    },
     cols: () => terminal.cols,
     clear: () => terminal.clear(),
     focus: () => terminal.focus(),
