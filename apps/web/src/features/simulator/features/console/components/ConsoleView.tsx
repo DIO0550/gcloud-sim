@@ -129,7 +129,7 @@ export const ConsoleView = ({
         />
       )}
       <main
-        className={`min-h-0 min-w-0 md:col-start-2 ${isFullPageCreate ? "flex flex-col overflow-auto bg-surface xl:overflow-hidden" : "overflow-auto bg-canvas px-5 py-5"} ${terminalOpen ? "pb-[var(--console-terminal-height)]" : ""}`}
+        className={`min-h-0 min-w-0 md:col-start-2 ${isFullPageCreate ? "flex flex-col overflow-auto bg-surface xl:overflow-hidden" : "overflow-auto bg-canvas px-5 py-5"} ${terminalOpen ? (isFullPageCreate ? "pb-[var(--console-terminal-height)]" : "pb-[calc(var(--console-terminal-height)+1.25rem)]") : ""}`}
         aria-label="Console"
       >
         {body()}

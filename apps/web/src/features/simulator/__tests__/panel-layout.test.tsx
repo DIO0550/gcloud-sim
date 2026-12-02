@@ -169,3 +169,35 @@ test("ドラッグ中の表示切り替えやpointer cancelで選択禁止を解
   expect(document.body.style.userSelect).toBe("");
   expect(document.body.style.cursor).toBe("");
 });
+
+test("Console の下部 Cloud Shell は見切れない配置と無余白の端末ホストを持つ", async () => {
+  const user = userEvent.setup();
+  renderSimulator();
+  await user.click(screen.getByRole("button", { name: "Console" }));
+  await user.click(screen.getByRole("button", { name: ">_ Cloud Shell" }));
+
+  // FitAddon はホスト要素の padding を差し引かないため、padding は外側ラッパーに分離されている必要がある。
+  const host = screen.getByTestId("terminal-host");
+  expect(host.className).not.toMatch(/\bp[xytrbl]?-/);
+  expect(host.parentElement?.className).toContain("px-5");
+  expect(host.parentElement?.className).toContain("py-4");
+
+  // 下部ドロワーは親の高さを超えず、狭い画面でも左ナビの下に隠れない。
+  const drawer = host.closest("section")?.parentElement?.parentElement;
+  expect(drawer).not.toBeNull();
+  expect(drawer?.className).toContain("max-h-full");
+  expect(drawer?.className).toContain("z-30");
+  expect(drawer?.className).toContain("md:z-20");
+
+  // ウェブでプレビューメニューは通常時は上向き、拡大時は下向きに開く。
+  const previewButton = screen.getByRole("button", { name: "ウェブでプレビュー" });
+  await user.click(previewButton);
+  expect(screen.getByRole("menu", { name: "ウェブでプレビューメニュー" }).className).toContain(
+    "bottom-full",
+  );
+  await user.click(screen.getByRole("button", { name: "Cloud Shell を拡大" }));
+  await user.click(previewButton);
+  expect(screen.getByRole("menu", { name: "ウェブでプレビューメニュー" }).className).toContain(
+    "top-full",
+  );
+});

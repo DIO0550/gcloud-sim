@@ -191,6 +191,8 @@ export const Terminal = (props: TerminalProps): ReactElement => {
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => {
         if (!Option.isSome(handleRef.current)) return;
+        container.scrollTop = 0;
+        container.scrollLeft = 0;
         handleRef.current.value.view.fit();
         draw(handleRef.current.value);
       });
@@ -278,18 +280,22 @@ export const Terminal = (props: TerminalProps): ReactElement => {
           )}
         </div>
       )}
-      {/* overflow-hidden: xterm は入力用の textarea をカーソル行の位置に絶対配置で置く。置き場が縮んだ直後は
-          前の行数の位置に残るので、はみ出しを切らないと文書の高さが伸びて画面全体がスクロールする。 */}
-      <div
-        ref={containerRef}
-        className="min-h-0 flex-1 overflow-hidden px-5 py-4"
-        data-testid="terminal-host"
-      >
-        {openState.kind === "failed" && (
-          <p role="alert" className="p-4 text-danger text-sm">
-            ターミナルを開けませんでした（{openState.reason}）。ブラウザを再読み込みしてください。
-          </p>
-        )}
+      {/* FitAddon は親要素の border-box の幅・高さから行数・列数を計算し、親の padding を引かない。
+          padding を外側のラッパーに分離して containerRef 自身の padding を 0 にし、下端・右端の見切れを防ぐ。 */}
+      <div className="flex min-h-0 flex-1 overflow-hidden px-5 py-4">
+        {/* overflow-hidden: xterm は入力用の textarea をカーソル行の位置に絶対配置で置く。置き場が縮んだ直後は
+            前の行数の位置に残るので、はみ出しを切らないと文書の高さが伸びて画面全体がスクロールする。 */}
+        <div
+          ref={containerRef}
+          className="h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden"
+          data-testid="terminal-host"
+        >
+          {openState.kind === "failed" && (
+            <p role="alert" className="p-4 text-danger text-sm">
+              ターミナルを開けませんでした（{openState.reason}）。ブラウザを再読み込みしてください。
+            </p>
+          )}
+        </div>
       </div>
       {!consoleMode && (
         <div className="flex items-center justify-between border-line border-t bg-surface px-4 py-2.5 text-muted text-sm">
